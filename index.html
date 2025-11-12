@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>English Interactive Tasks - Full Version</title>
+<style>
+    body { font-family: Arial, sans-serif; background: #f4f4f4; margin: 0; padding: 0; }
+    .container { max-width: 800px; margin: auto; padding: 20px; background: #fff; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+    h1 { text-align: center; color: #333; }
+    #taskTitle { text-align: center; font-size: 20px; margin-bottom: 10px; color: #007bff; }
+    .progress-container { width: 100%; background: #ddd; height: 20px; border-radius: 10px; overflow: hidden; margin-bottom: 10px; }
+    .progress-bar { height: 100%; width: 0%; background: #007bff; transition: width 0.3s ease; }
+    .progress-text { text-align: center; font-size: 16px; margin-bottom: 10px; }
+    .question { margin: 20px 0; font-size: 18px; }
+    .options button { display: block; width: 100%; margin: 8px 0; padding: 10px; font-size: 16px; cursor: pointer; border: 1px solid #ccc; border-radius: 5px; background: #eee; }
+    .options button:hover { background: #d4edda; }
+    .feedback { font-weight: bold; margin-top: 10px; }
+    .next-btn { margin-top: 20px; padding: 10px 20px; font-size: 16px; background: #007bff; color: #fff; border: none; border-radius: 5px; cursor: pointer; display: none; }
+    .next-btn:hover { background: #0056b3; }
+</style>
+</head>
+<body>
+<div class="container">
+    <h1>English Interactive Tasks</h1>
+    <h2 id="taskTitle"></h2>
+    <div class="progress-container">
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+    <div class="progress-text" id="progressText"></div>
+    <div id="question"></div>
+    <div id="options"></div>
+    <div class="feedback" id="feedback"></div>
+    <button class="next-btn" id="nextBtn">Next</button>
+</div>
+
+<script>
+// ---------------------- TASKS ----------------------
+const tasks = [
+    // Part 1: Choose the Correct Option
+    { title: "Part 1: Choose the Correct Option", questions: [
+        { question: "We need two ____ of biscuits from the supermarket.", options: ["a) packets", "b) slices", "c) cans"], correct: 0 },
+        { question: "There’s a ____ of chocolate on the table.", options: ["a) packet", "b) bar", "c) can"], correct: 1 },
+        { question: "Would you like ____ of water?", options: ["a) glass", "b) bottle", "c) cup"], correct: 0 },
+        { question: "I’d like a ____ of soup, please.", options: ["a) packet", "b) bowl", "c) slice"], correct: 1 },
+        { question: "Don’t forget to buy a ____ of orange juice.", options: ["a) glass", "b) bottle", "c) cup"], correct: 1 }
+    ]},
+    // Part 2: Complete the Sentences
+    { title: "Part 2: Complete the Sentences", questions: [
+        { question: "I don’t want to go out. We can stay at home and eat ____ pizza.", options: ["some", "any", "much"], correct: 0 },
+        { question: "There are some cherries in the fridge. Do you want to eat ____ with some ice cream?", options: ["them", "it", "those"], correct: 0 },
+        { question: "I don’t want a dessert. Can you give ____ some cake, please?", options: ["me", "him", "her"], correct: 0 },
+        { question: "My cousin Albert doesn’t eat any ____ or doughnuts.", options: ["biscuits", "cakes", "chips"], correct: 0 },
+        { question: "He never eats any ____ at school.", options: ["meat", "fruit", "vegetables"], correct: 0 }
+    ]},
+    // Part 3: How much / How many
+    { title: "Part 3: How much / How many", questions: [
+        { question: "How ____ glasses of water do you drink a day?", options: ["many", "much", "some"], correct: 0 },
+        { question: "How ____ sugar do you put in your coffee?", options: ["many", "much", "some"], correct: 1 },
+        { question: "How ____ apples have we got?", options: ["many", "much", "some"], correct: 0 },
+        { question: "How ____ milk is in the fridge?", options: ["many", "much", "some"], correct: 1 }
+    ]},
+    // Part 4: Cross out the Odd Word
+    { title: "Part 4: Cross out the Odd Word", questions: [
+        { question: "pepper – carrot – cheese – potato", options: ["pepper", "carrot", "cheese", "potato"], correct: 2 },
+        { question: "cherry – bread – peach – strawberry", options: ["cherry", "bread", "peach", "strawberry"], correct: 1 },
+        { question: "milk – yoghurt – cheese – meat", options: ["milk", "yoghurt", "cheese", "meat"], correct: 3 }
+    ]},
+    // Part 5: Complete the Dialogue
+    { title: "Part 5: Complete the Dialogue", questions: [
+        { question: "Waiter: Good evening. Mike: Yes, please. We’d like two tacos with meat. Waiter: OK. Mike: No, wait. Have you got any lemon ____?", options: ["pie", "cake", "juice"], correct: 0 },
+        { question: "Mike: Great. Two slices of carrot cake and two vanilla milkshakes. Waiter: Sure. No problem.", options: ["OK", "Thanks", "Bye"], correct: 1 }
+    ]},
+    // Part 6–20 (as added in previous steps)
+    { title: "Part 6: Change to Plural", questions: [
+        { question: "This is a tomato.", options: ["These are tomatoes.", "These are tomato.", "This is tomatoes."], correct: 0 },
+        { question: "That is a sandwich.", options: ["Those are sandwiches.", "Those are sandwich.", "That are sandwiches."], correct: 0 }
+    ]},
+    { title: "Part 7: Label the Pictures", questions: [
+        { question: "Picture shows: 🍎", options: ["apple", "pear", "peach"], correct: 0 },
+        { question: "Picture shows: 🍌", options: ["banana", "grape", "melon"], correct: 0 }
+    ]},
+    { title: "Part 8: Food Categories", questions: [
+        { question: "Which is a fruit?", options: ["carrot", "apple", "potato"], correct: 1 },
+        { question: "Which is a vegetable?", options: ["banana", "pepper", "orange"], correct: 1 }
+    ]},
+    { title: "Part 9: Fill in the Dialogue", questions: [
+        { question: "A: What would you like? B: I’d like ____ milkshake, please.", options: ["a", "an", "the"], correct: 0 },
+        { question: "A: Do you want ____ ice cream? B: Yes, please.", options: ["some", "any", "much"], correct: 0 }
+    ]},
+    { title: "Part 10: Odd One Out", questions: [
+        { question: "milk – juice – bread – tea", options: ["milk", "juice", "bread", "tea"], correct: 2 },
+        { question: "apple – peach – carrot – cherry", options: ["apple", "peach", "carrot", "cherry"], correct: 2 }
+    ]},
+    { title: "Part 11: Food & Drinks", questions: [
+        { question: "Which one is a drink?", options: ["milk", "bread", "cheese"], correct: 0 },
+        { question: "Which one is NOT a fruit?", options: ["apple", "carrot", "banana"], correct: 1 }
+    ]},
+    { title: "Part 12: Recipes Vocabulary", questions: [
+        { question: "What do you need to make a cake?", options: ["flour", "salt", "pepper"], correct: 0 },
+        { question: "Which ingredient is sweet?", options: ["sugar", "salt", "pepper"], correct: 0 }
+    ]},
+    { title: "Part 13: Menu Choices", questions: [
+        { question: "Choose the dessert:", options: ["ice cream", "pizza", "sandwich"], correct: 0 },
+        { question: "Choose the main course:", options: ["burger", "cake", "juice"], correct: 0 }
+    ]},
+    { title: "Part 14: Quantities", questions: [
+        { question: "We need a ____ of bread.", options: ["loaf", "slice", "packet"], correct: 0 },
+        { question: "Please buy a ____ of milk.", options: ["bottle", "glass", "cup"], correct: 0 }
+    ]},
+    { title: "Part 15: Revision Round", questions: [
+        { question: "Cross the odd word: pepper – carrot – cheese – potato", options: ["pepper", "carrot", "cheese", "potato"], correct: 2 },
+        { question: "Cross the odd word: cherry – bread – peach – strawberry", options: ["cherry", "bread", "peach", "strawberry"], correct: 1 },
+        { question: "How ____ glasses of water do you drink a day?", options: ["many", "much", "some"], correct: 0 },
+        { question: "I’d like a chocolate milkshake, please. ____ I don’t want any ice cream.", options: ["Yes", "That’s all", "OK", "No"], correct: 1 }
+    ]},
+    { title: "Part 16: Drinks & Snacks", questions: [
+        { question: "Which is a snack?", options: ["crisps", "milk", "juice"], correct: 0 },
+        { question: "Which is a drink?", options: ["tea", "bread", "cake"], correct: 0 },
+        { question: "Choose the odd one out: coffee – tea – juice – sandwich", options: ["coffee", "tea", "juice", "sandwich"], correct: 3 }
+    ]},
+    { title: "Part 17: Breakfast Items", questions: [
+        { question: "Which is common for breakfast?", options: ["eggs", "pizza", "burger"], correct: 0 },
+        { question: "Which is NOT a breakfast item?", options: ["toast", "cereal", "steak"], correct: 2 }
+    ]},
+    { title: "Part 18: Quantities Advanced", questions: [
+        { question: "We need two ____ of cheese.", options: ["slices", "bars", "packets"], correct: 0 },
+        { question: "Please buy a ____ of water.", options: ["bottle", "glass", "cup"], correct: 0 },
+        { question: "I’d like a ____ of cake.", options: ["slice", "packet", "loaf"], correct: 0 }
+    ]},
+    { title: "Part 19: Revision Challenge", questions: [
+        { question: "Cross the odd word: milk – juice – bread – tea", options: ["milk", "juice", "bread", "tea"], correct: 2 },
+        { question: "Cross the odd word: apple – peach – carrot – cherry", options: ["apple", "peach", "carrot", "cherry"], correct: 2 },
+        { question: "How ____ sugar do you put in your coffee?", options: ["many", "much", "some"], correct: 1 }
+    ]},
+    { title: "Part 20: Final Round", questions: [
+        { question: "Choose the correct: I’d like ____ orange juice.", options: ["some", "any", "much"], correct: 0 },
+        { question: "Choose the correct: There aren’t ____ apples left.", options: ["some", "any", "much"], correct: 1 },
+        { question: "Choose the correct: How ____ milk do we need?", options: ["many", "much", "some"], correct: 1 },
+        { question: "Choose the correct: We need a ____ of bread.", options: ["loaf", "slice", "packet"], correct: 0 }
+    ]}
+];
+
+// ---------------------- VARIABLES ----------------------
+let currentTask = 0;
+let currentQuestion = 0;
+let score = 0;
+const totalQuestions = tasks.reduce((sum, t) => sum + t.questions.length, 0);
+
+// ---------------------- FUNCTIONS ----------------------
+function updateProgress(correct = null) {
+    const questionNumber = tasks.slice(0, currentTask).reduce((sum, t) => sum + t.questions.length, 0) + currentQuestion + 1;
+    document.getElementById('progressText').innerText = `Question ${questionNumber}/${totalQuestions} | Score: ${score}`;
+    const percent = (questionNumber / totalQuestions) * 100;
+    const progressBar = document.getElementById('progressBar');
+    progressBar.style.width = percent + "%";
+    if (correct === true) progressBar.style.background = "#28a745"; // green
+    else if (correct === false) progressBar.style.background = "#dc3545"; // red
+    else progressBar.style.background = "#007bff"; // default blue
+}
+
+function loadTask() {
+    document.getElementById('taskTitle').innerText = tasks[currentTask].title;
+    currentQuestion = 0;
+    loadQuestion();
+}
+
+function loadQuestion() {
+    const q = tasks[currentTask].questions[currentQuestion];
+    document.getElementById('question').innerText = q.question;
+    const optionsDiv = document.getElementById('options');
+    optionsDiv.innerHTML = '';
+    q.options.forEach((opt, i) => {
+        const btn = document.createElement('button');
+        btn.innerText = opt;
+        btn.onclick = () => checkAnswer(i);
+        optionsDiv.appendChild(btn);
+    });
+    document.getElementById('feedback').innerText = '';
+    document.getElementById('nextBtn').style.display = 'none';
+    updateProgress();
+}
+
+function checkAnswer(i) {
+    const q = tasks[currentTask].questions[currentQuestion];
+    if (i === q.correct) {
+        document.getElementById('feedback').innerText = '✅ Correct!';
+        score++;
+        updateProgress(true);
+        setTimeout(nextQuestion, 800); // auto move after correct
+    } else {
+        document.getElementById('feedback').innerText = '❌ Wrong! Correct: ' + q.options[q.correct];
+        document.getElementById('nextBtn').style.display = 'inline-block';
+        updateProgress(false);
+    }
+}
+
+function nextQuestion() {
+    currentQuestion++;
+    if (currentQuestion < tasks[currentTask].questions.length) {
+        loadQuestion();
+    } else {
+        currentTask++;
+        if (currentTask < tasks.length) {
+            loadTask();
+        } else {
+            document.querySelector('.container').innerHTML = `<h2>Game Over!</h2>
+            <p>Your total score: ${score}/${totalQuestions} (${Math.round((score/totalQuestions)*100)}%)</p>
+            <p>${score/totalQuestions > 0.8 ? "🎉 Excellent work!" : score/totalQuestions > 0.5 ? "👍 Good job, keep practicing!" : "💪 Don't give up, try again!"}</p>`;
+        }
+    }
+}
+
+document.getElementById('nextBtn').onclick = nextQuestion;
+
+// ---------------------- INIT ----------------------
+loadTask();
+</script>
+</body>
+</html>
